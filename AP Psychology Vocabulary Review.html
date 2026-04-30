@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AP Psychology Vocabulary Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #e6f9e6;
+            padding: 30px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2d8a2d;
+            margin-bottom: 24px;
+            font-size: 28px;
+        }
+
+        /* 题目数量单独一行，居中、清爽 */
+        .question-count {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .question-count input {
+            padding: 10px 15px;
+            font-size: 16px;
+            width: 100px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        /* 开始按钮单独一行，更大、更显眼、高档 */
+        .start-section {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        .start-btn {
+            padding: 14px 32px;
+            font-size: 18px;
+            background-color: #2d8a2d;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .start-btn:hover {
+            background-color: #239c23;
+        }
+
+        .question {
+            font-size: 24px;
+            margin: 24px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #222;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .option {
+            padding: 18px;
+            background: #f0fdf0;
+            border: 1px solid #b2e0b2;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            line-height: 1.4;
+        }
+        .option:hover {
+            background: #c9f7c9;
+            border-color: #8cd98c;
+        }
+        .option-main {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        .option-desc {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.4;
+        }
+        .result {
+            text-align: center;
+            font-size: 22px;
+            margin: 24px 0;
+            color: #2d8a2d;
+            font-weight: bold;
+        }
+        .wrong-words {
+            margin-top: 30px;
+            padding: 24px;
+            background: #fff5f5;
+            border-radius: 12px;
+        }
+        .wrong-words h3 {
+            color: #c73434;
+            margin-bottom: 16px;
+            font-size: 22px;
+        }
+        .wrong-item {
+            margin: 12px 0;
+            padding: 12px;
+            border-left: 5px solid #ff6b6b;
+            background: white;
+            border-radius: 8px;
+        }
+        .wrong-item strong {
+            font-size: 19px;
+            color: #c73434;
+        }
+        .wrong-item p {
+            margin-top: 6px;
+            font-size: 16px;
+            color: #333;
+            line-height: 1.5;
+        }
+        .vocab-book {
+            margin-top: 30px;
+            padding: 24px;
+            background: #e6f9ff;
+            border-radius: 12px;
+        }
+        .vocab-book h3 {
+            color: #007acc;
+            margin-bottom: 16px;
+            font-size: 22px;
+        }
+        .restart-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 12px 24px;
+            font-size: 17px;
+            background: #2d8a2d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .perfect-msg {
+            text-align: center;
+            font-size: 20px;
+            color: #2d8a2d;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AP Psychology Vocabulary Review</h1>
+
+    <!-- 题目数量 → 单独一行 -->
+    <div class="question-count" id="settings">
+        <label>Number of Questions:</label>
+        <input type="number" id="customCount" min="1" max="999" value="10">
+    </div>
+
+    <!-- 开始按钮 → 独立一行，更大更美观 -->
+    <div class="start-section">
+        <button class="start-btn" onclick="startQuiz()">Start Practice</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div class="question" id="word"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <div id="result" class="hidden">
+        <div class="result" id="score"></div>
+        <div class="wrong-words hidden" id="wrongList"></div>
+
+        <div class="vocab-book" id="vocabBook">
+            <h3>📘 Vocabulary Book</h3>
+            <div id="vocabList"></div>
+        </div>
+
+        <button class="restart-btn" onclick="restart()">Restart</button>
+    </div>
+</div>
+
+<script>
+const vocabList = [
+{word:"Hindsight Bias",correct:"事后聪明偏差",explain:"事情发生后才觉得自己早已知晓结果。"},
+{word:"Scientific Method",correct:"科学方法",explain:"理论→假设→数据→分析→结论→重复。"},
+{word:"Theory",correct:"理论",explain:"经广泛验证、能解释与预测现象的系统解释。"},
+{word:"Hypothesis",correct:"假设",explain:"可检验、可证伪的具体预测。"},
+{word:"Operational Definitions",correct:"操作性定义",explain:"将抽象概念转为可测量的具体定义。"},
+{word:"Replicate",correct:"重复/复现",explain:"用不同样本重做研究，验证可靠性。"},
+{word:"Case Studies",correct:"个案研究",explain:"对单个个体或小群体深度研究。"},
+{word:"Naturalistic Observation",correct:"自然观察法",explain:"在自然环境中不干预地观察行为。"},
+{word:"Sampling Bias",correct:"抽样偏差",explain:"样本无法代表总体产生的偏差。"},
+{word:"Population",correct:"总体",explain:"研究者希望研究的整个群体。"},
+{word:"Representative Sample",correct:"代表性样本",explain:"能准确反映总体特征的样本。"},
+{word:"Random Sample",correct:"随机样本",explain:"每个人被抽中概率相同。"},
+{word:"Qualitative Data",correct:"质性数据",explain:"描述性质、非数值型数据。"},
+{word:"Illusory Correlation",correct:"错觉相关",explain:"认为无关事物之间存在关联。"},
+{word:"Placebo",correct:"安慰剂",explain:"无活性成分，用于对照实验。"},
+{word:"Independent Variable",correct:"自变量",explain:"研究者操纵的变量。"},
+{word:"Dependent Variable",correct:"因变量",explain:"被测量、可能受自变量影响的变量。"},
+{word:"Control Group",correct:"对照组",explain:"不接受处理，用于对比。"},
+{word:"Experimental Group",correct:"实验组",explain:"接受实验处理的组别。"},
+{word:"Control Condition",correct:"控制条件",explain:"自变量不被操纵的情境。"},
+{word:"Placebo Effect",correct:"安慰剂效应",explain:"因相信有效而产生改善。"},
+{word:"Double-blind Study",correct:"双盲研究",explain:"研究者与被试都不知道分组。"},
+{word:"Validity",correct:"效度",explain:"是否测到想要测量的内容。"},
+{word:"Random Assignment",correct:"随机分配",explain:"随机分组，确保各组起点相同。"},
+{word:"Debriefing",correct:"事后说明",explain:"研究结束后向被试解释目的。"},
+{word:"Institutional Review Board",correct:"机构审查委员会",explain:"审查伦理，保护被试。"},
+{word:"Confidentiality",correct:"保密性",explain:"保护被试个人信息不泄露。"},
+{word:"Informed Consent",correct:"知情同意",explain:"被试了解信息后自愿参与。"},
+
+{word:"nature–nurture issue",correct:"天性-教养问题",explain:"特质由基因还是环境决定。"},
+{word:"natural selection",correct:"自然选择",explain:"适者生存，优势基因传递。"},
+{word:"evolutionary psychology",correct:"进化心理学",explain:"用进化解释心理机制。"},
+{word:"behavior genetics",correct:"行为遗传学",explain:"基因与环境共同影响行为。"},
+{word:"mutation",correct:"基因突变",explain:"基因序列随机永久改变。"},
+{word:"environment",correct:"环境",explain:"所有外部影响，属教养。"},
+{word:"heredity",correct:"遗传",explain:"父母通过基因传递特质。"},
+{word:"genes",correct:"基因",explain:"DNA片段，遗传基本单位。"},
+{word:"genome",correct:"基因组",explain:"一个生物体全部基因。"},
+{word:"identical twins",correct:"同卵双胞胎",explain:"一个受精卵分裂，基因100%相同。"},
+{word:"fraternal twins",correct:"异卵双胞胎",explain:"两个受精卵，基因如普通兄弟姐妹。"},
+{word:"interaction",correct:"相互作用",explain:"天性与教养互相影响。"},
+{word:"epigenetics",correct:"表观遗传学",explain:"环境影响基因开关，不改变DNA。"},
+{word:"nervous system",correct:"神经系统",explain:"电化学信息网络，传递处理信息。"},
+{word:"central nervous system",correct:"中枢神经系统",explain:"脑+脊髓，处理决策。"},
+{word:"peripheral nervous system",correct:"周围神经系统",explain:"连接中枢与全身。"},
+{word:"nerves",correct:"神经",explain:"轴突束，传递信号。"},
+{word:"sensory neurons",correct:"感觉神经元",explain:"将信息传入中枢。"},
+{word:"motor neurons",correct:"运动神经元",explain:"将指令传出到肌肉腺体。"},
+{word:"interneurons",correct:"中间神经元",explain:"脑与脊髓内信息中转。"},
+{word:"somatic nervous system",correct:"躯体神经系统",explain:"控制随意运动。"},
+{word:"autonomic nervous system",correct:"自主神经系统",explain:"自动调节内脏。"},
+{word:"sympathetic nervous system",correct:"交感神经系统",explain:"战斗或逃跑，应激激活。"},
+{word:"parasympathetic nervous system",correct:"副交感神经系统",explain:"休养恢复，平静主导。"},
+{word:"reflex",correct:"反射",explain:"自动快速不经大脑的反应。"},
+{word:"neuron",correct:"神经元",explain:"神经细胞，基本单位。"},
+{word:"cell body",correct:"细胞体",explain:"神经元生命中枢。"},
+{word:"dendrites",correct:"树突",explain:"接收信息。"},
+{word:"axon",correct:"轴突",explain:"传递信息。"},
+{word:"myelin sheath",correct:"髓鞘",explain:"加速神经冲动。"},
+{word:"glial cells",correct:"神经胶质细胞",explain:"支撑、营养、保护神经元。"},
+{word:"action potential",correct:"动作电位",explain:"神经元电信号。"},
+{word:"threshold",correct:"阈值",explain:"触发冲动最小刺激。"},
+{word:"refractory period",correct:"不应期",explain:"冲动后短暂恢复时间。"},
+{word:"all-or-none response",correct:"全或无反应",explain:"达到阈值就最大反应。"},
+{word:"synapse",correct:"突触",explain:"神经元间隙，信息传递处。"},
+{word:"neurotransmitters",correct:"神经递质",explain:"化学信使，跨突触传递。"},
+{word:"reuptake",correct:"再摄取",explain:"神经递质被回收。"},
+{word:"endorphins",correct:"内啡肽",explain:"天然镇痛、愉悦递质。"},
+{word:"agonist",correct:"激动剂",explain:"增强递质作用。"},
+{word:"antagonist",correct:"拮抗剂",explain:"阻断递质作用。"},
+{word:"endocrine system",correct:"内分泌系统",explain:"激素传递信息，慢而持久。"},
+{word:"hormones",correct:"激素",explain:"内分泌化学信使。"},
+{word:"psychoactive drug",correct:"精神活性药物",explain:"改变知觉情绪思维的物质。"},
+{word:"substance use disorder",correct:"物质使用障碍",explain:"物质使用导致损害。"},
+{word:"depressants",correct:"镇静剂",explain:"减慢中枢神经活动。"},
+{word:"tolerance",correct:"耐受性",explain:"需更大剂量才有效果。"},
+{word:"addiction",correct:"成瘾",explain:"强迫性寻求药物。"},
+{word:"withdrawal",correct:"戒断反应",explain:"停药后痛苦症状。"},
+{word:"barbiturates",correct:"巴比妥类",explain:"强效镇静，易成瘾。"},
+{word:"opioids",correct:"鸦片类",explain:"强效镇痛，高度成瘾。"},
+{word:"stimulants",correct:"兴奋剂",explain:"加速中枢神经活动。"},
+{word:"hallucinogens",correct:"致幻剂",explain:"扭曲知觉，产生幻觉。"},
+{word:"biological psychology",correct:"生物心理学",explain:"研究生物与行为关系。"},
+
+{word:"consciousness",correct:"意识",explain:"对自己与环境的主观觉察。"},
+{word:"cognitive neuroscience",correct:"认知神经科学",explain:"研究脑与认知关系。"},
+{word:"dual processing",correct:"双加工",explain:"有意识+无意识同时加工。"},
+{word:"blindsight",correct:"盲视",explain:"看不见但能无意识探测。"},
+{word:"parallel processing",correct:"并行加工",explain:"同时处理多信息，无意识。"},
+{word:"sequential processing",correct:"序列加工",explain:"一次处理一个信息，需专注。"},
+{word:"sleep",correct:"睡眠",explain:"自然周期性休息。"},
+{word:"circadian rhythm",correct:"昼夜节律",explain:"24小时生物钟。"},
+{word:"REM sleep",correct:"快速眼动睡眠",explain:"做梦、大脑活跃、肌肉放松。"},
+{word:"alpha waves",correct:"α波",explain:"放松清醒脑波。"},
+{word:"NREM sleep",correct:"非快速眼动睡眠",explain:"深度睡眠，身体修复。"},
+{word:"hallucinations",correct:"幻觉",explain:"无刺激产生虚假感觉。"},
+{word:"hypnagogic sensations",correct:"入睡前幻觉",explain:"入睡时生动体验。"},
+{word:"delta waves",correct:"δ波",explain:"深度睡眠慢波。"},
+{word:"suprachiasmatic nucleus",correct:"视交叉上核",explain:"下丘脑生物钟。"},
+{word:"insomnia",correct:"失眠症",explain:"难以入睡或保持睡眠。"},
+{word:"narcolepsy",correct:"发作性睡病",explain:"白天突然入睡。"},
+{word:"sleep apnea",correct:"睡眠呼吸暂停",explain:"睡眠中反复停止呼吸。"},
+{word:"REM behavior disorder",correct:"REM行为障碍",explain:"REM期把梦付诸行动。"},
+{word:"dream",correct:"梦",explain:"睡眠中的故事性意象。"},
+{word:"REM rebound",correct:"REM反弹",explain:"被剥夺后REM睡眠补偿增加。"},
+
+{word:"sensation",correct:"感觉",explain:"感官接收物理刺激。"},
+{word:"perception",correct:"知觉",explain:"大脑组织解释感觉信息。"},
+{word:"bottom-up processing",correct:"自下而上加工",explain:"从碎片组合成整体。"},
+{word:"top-down processing",correct:"自上而下加工",explain:"用经验期望引导知觉。"},
+{word:"transduction",correct:"换能",explain:"物理能量转为神经信号。"},
+{word:"psychophysics",correct:"心理物理学",explain:"研究刺激与感受关系。"},
+{word:"absolute threshold",correct:"绝对阈限",explain:"能察觉的最小刺激。"},
+{word:"signal detection theory",correct:"信号检测论",explain:"察觉受经验动机影响。"},
+{word:"subliminal priming",correct:"阈下启动",explain:"无意识刺激影响反应。"},
+{word:"difference threshold",correct:"差别阈限",explain:"能察觉的最小刺激差异。"},
+{word:"Weber’s law",correct:"韦伯定律",explain:"差异与原刺激成比例。"},
+{word:"sensory adaptation",correct:"感觉适应",explain:"持续刺激导致感受下降。"},
+{word:"wavelength",correct:"波长",explain:"决定颜色。"},
+{word:"hue",correct:"色调",explain:"颜色知觉。"},
+{word:"intensity",correct:"强度",explain:"决定亮度。"},
+{word:"cornea",correct:"角膜",explain:"眼睛外层，聚焦光线。"},
+{word:"pupil",correct:"瞳孔",explain:"控制进光量。"},
+{word:"iris",correct:"虹膜",explain:"眼睛有色部分。"},
+{word:"lens",correct:"晶状体",explain:"调节焦距。"},
+{word:"accommodation",correct:"调节",explain:"晶状体形状变化。"},
+{word:"retina",correct:"视网膜",explain:"感光层，换能发生处。"},
+{word:"rods",correct:"视杆细胞",explain:"弱光、黑白视觉。"},
+{word:"cones",correct:"视锥细胞",explain:"强光、颜色、细节。"},
+{word:"optic nerve",correct:"视神经",explain:"将视觉信息传至大脑。"},
+{word:"blind spot",correct:"盲点",explain:"无视细胞区域。"},
+{word:"fovea",correct:"中央凹",explain:"视觉最敏锐区。"},
+{word:"trichromatic theory",correct:"三色理论",explain:"红绿蓝三种视锥。"},
+{word:"opponent-process theory",correct:"拮抗加工理论",explain:"颜色成对拮抗。"},
+{word:"feature detectors",correct:"特征检测器",explain:"对线条角度运动反应。"},
+{word:"audition",correct:"听觉",explain:"听觉感受。"},
+{word:"frequency",correct:"频率",explain:"决定音高。"},
+{word:"pitch",correct:"音高",explain:"声音高低。"},
+{word:"middle ear",correct:"中耳",explain:"听小骨，放大振动。"},
+{word:"cochlea",correct:"耳蜗",explain:"内耳听觉器官。"},
+{word:"inner ear",correct:"内耳",explain:"耳蜗+前庭，听觉平衡。"},
+{word:"sensorineural hearing loss",correct:"感音神经性耳聋",explain:"内耳或神经受损。"},
+{word:"conduction hearing loss",correct:"传导性耳聋",explain:"外耳中耳问题。"},
+{word:"cochlear implant",correct:"人工耳蜗",explain:"电子设备恢复听力。"},
+{word:"place theory",correct:"位置理论",explain:"音高由耳蜗振动位置决定。"},
+{word:"frequency theory",correct:"频率理论",explain:"音高由神经冲动频率决定。"},
+{word:"gate-control theory",correct:"闸门控制理论",explain:"脊髓可阻断疼痛信号。"},
+{word:"gustation",correct:"味觉",explain:"味觉感受。"},
+{word:"olfaction",correct:"嗅觉",explain:"嗅觉感受，不经过丘脑。"},
+{word:"kinesthesis",correct:"动觉",explain:"感知身体位置运动。"},
+{word:"vestibular sense",correct:"前庭觉",explain:"平衡与空间朝向。"},
+{word:"sensory interaction",correct:"感觉交互",explain:"一种感觉影响另一种。"},
+{word:"embodied cognition",correct:"具身认知",explain:"身体状态影响思维判断。"},
+
+{word:"selective attention",correct:"选择性注意",explain:"只注意一部分信息。"},
+{word:"change blindness",correct:"变化盲视",explain:"无法察觉场景变化。"},
+{word:"perceptual set",correct:"知觉定势",explain:"经验期望影响看到什么。"},
+{word:"gestalt",correct:"格式塔",explain:"大脑倾向组织成有意义整体。"},
+{word:"figure-ground",correct:"图形-背景",explain:"区分主体与背景。"},
+{word:"grouping",correct:"分组",explain:"将相似接近的东西归组。"},
+{word:"depth perception",correct:"深度知觉",explain:"判断远近能力。"},
+{word:"visual cliff",correct:"视觉悬崖",explain:"测试婴儿深度知觉。"},
+{word:"binocular cue",correct:"双眼线索",explain:"双眼合作判断距离。"},
+{word:"retinal disparity",correct:"视网膜视差",explain:"左右眼图像差异判断深度。"},
+{word:"monocular cue",correct:"单眼线索",explain:"一只眼判断距离。"},
+{word:"perceptual constancy",correct:"知觉恒常性",explain:"物体属性不变 despite 视角光线。"},
+{word:"color constancy",correct:"颜色恒常性",explain:"光线不同但颜色知觉不变。"},
+{word:"perceptual adaptation",correct:"知觉适应",explain:"适应视觉环境变化。"},
+
+{word:"memory",correct:"记忆",explain:"编码、存储、提取信息。"},
+{word:"encoding",correct:"编码",explain:"获取信息进入记忆。"},
+{word:"storage",correct:"存储",explain:"保持信息。"},
+{word:"retrieval",correct:"提取",explain:"取出信息。"},
+{word:"sensory memory",correct:"感觉记忆",explain:"极短时间保存感觉信息。"},
+{word:"short-term memory",correct:"短时记忆",explain:"短时间保存有限信息。"},
+{word:"long-term memory",correct:"长时记忆",explain:"长期大容量存储。"},
+{word:"working memory",correct:"工作记忆",explain:"主动加工当前信息。"},
+{word:"explicit memory",correct:"外显记忆",explain:"有意识回忆事实事件。"},
+{word:"implicit memory",correct:"内隐记忆",explain:"无意识影响行为。"},
+{word:"hippocampus",correct:"海马体",explain:"形成新外显记忆关键。"},
+{word:"flashbulb memory",correct:"闪光灯记忆",explain:"重大事件清晰记忆。"},
+{word:"serial position effect",correct:"系列位置效应",explain:"开头结尾记得更好。"},
+{word:"anterograde amnesia",correct:"顺行性遗忘",explain:"无法形成新记忆。"},
+{word:"retrograde amnesia",correct:"逆行性遗忘",explain:"无法回忆过去记忆。"},
+{word:"proactive interference",correct:"前摄干扰",explain:"旧信息干扰新信息。"},
+{word:"retroactive interference",correct:"倒摄干扰",explain:"新信息干扰旧信息。"},
+{word:"misinformation effect",correct:"误导信息效应",explain:"事后信息扭曲记忆。"},
+{word:"source amnesia",correct:"来源遗忘",explain:"记得内容但忘记来源。"},
+
+{word:"intelligence",correct:"智力",explain:"学习、解决问题、适应环境能力。"},
+{word:"general intelligence (g)",correct:"一般智力g因素",explain:"所有认知任务共享基本能力。"},
+{word:"fluid intelligence",correct:"流体智力",explain:"快速推理、新问题解决，随年龄下降。"},
+{word:"crystallized intelligence",correct:"晶体智力",explain:"知识经验累积，终生增长。"},
+{word:"Gardener’s multiple intelligences",correct:"加德纳多元智力",explain:"八种相对独立智力。"},
+{word:"emotional intelligence",correct:"情绪智力",explain:"感知理解管理利用情绪能力。"},
+{word:"mental age",correct:"心理年龄",explain:"智力达到的平均年龄水平。"},
+{word:"IQ",correct:"智商",explain:"智力测验分数相对同龄位置。"},
+{word:"standardization",correct:"标准化",explain:"制定统一施测计分标准。"},
+{word:"reliability",correct:"信度",explain:"测验结果一致性稳定性。"},
+{word:"validity",correct:"效度",explain:"测验是否测到想测内容。"},
+{word:"Flynn effect",correct:"弗林效应",explain:"世代智商分数逐步上升。"},
+{word:"stereotype threat",correct:"刻板印象威胁",explain:"担心印证负面刻板印象影响表现。"},
+
+{word:"developmental psychology",correct:"发展心理学",explain:"研究一生身心变化。"},
+{word:"cross-sectional study",correct:"横断研究",explain:"同一时间比较不同年龄。"},
+{word:"longitudinal study",correct:"纵向研究",explain:"长期追踪同一批人。"},
+{word:"teratogens",correct:"致畸剂",explain:"胎儿期造成伤害的物质。"},
+{word:"maturation",correct:"成熟",explain:"遗传引导的有序生物发展。"},
+{word:"critical period",correct:"关键期",explain:"对特定刺激最敏感时期。"},
+{word:"schema",correct:"图式",explain:"理解世界的心理框架。"},
+{word:"assimilation",correct:"同化",explain:"新信息纳入旧图式。"},
+{word:"accommodation",correct:"顺应",explain:"修改图式适应新信息。"},
+{word:"object permanence",correct:"客体永久性",explain:"物体不在视线仍存在。"},
+{word:"conservation",correct:"守恒",explain:"物理属性不因形状改变而变。"},
+{word:"egocentrism",correct:"自我中心主义",explain:"无法从他人角度看问题。"},
+{word:"theory of mind",correct:"心理理论",explain:"理解他人心理状态能力。"},
+{word:"attachment",correct:"依恋",explain:"与特定他人强烈持久情感联结。"},
+{word:"secure attachment",correct:"安全型依恋",explain:"健康依恋，安心探索。"},
+{word:"insecure attachment",correct:"不安全型依恋",explain:"回避或矛盾依恋。"},
+{word:"temperament",correct:"气质",explain:"与生俱来的情绪行为倾向。"},
+
+{word:"learning",correct:"学习",explain:"经验导致行为心理相对持久变化。"},
+{word:"classical conditioning",correct:"经典条件作用",explain:"中性刺激与无条件刺激联结。"},
+{word:"operant conditioning",correct:"操作性条件作用",explain:"行为后果影响行为频率。"},
+{word:"unconditioned stimulus",correct:"无条件刺激",explain:"自然引发反应的刺激。"},
+{word:"unconditioned response",correct:"无条件反应",explain:"自然引发的反应。"},
+{word:"conditioned stimulus",correct:"条件刺激",explain:"学习后引发反应的刺激。"},
+{word:"conditioned response",correct:"条件反应",explain:"学习后产生的反应。"},
+{word:"acquisition",correct:"习得",explain:"建立刺激反应联结。"},
+{word:"extinction",correct:"消退",explain:"条件反应逐渐减弱消失。"},
+{word:"generalization",correct:"泛化",explain:"对相似刺激做出相同反应。"},
+{word:"discrimination",correct:"分化",explain:"区分不同刺激，只对特定反应。"},
+{word:"law of effect",correct:"效果律",explain:"满意后果行为更可能重复。"},
+{word:"reinforcement",correct:"强化",explain:"增加行为频率的后果。"},
+{word:"positive reinforcement",correct:"正强化",explain:"给予愉快刺激增加行为。"},
+{word:"negative reinforcement",correct:"负强化",explain:"移除厌恶刺激增加行为。"},
+{word:"punishment",correct:"惩罚",explain:"减少行为频率的后果。"},
+{word:"shaping",correct:"塑造",explain:"逐步强化接近目标行为。"},
+{word:"observational learning",correct:"观察学习",explain:"通过观察模仿他人学习。"},
+{word:"modeling",correct:"模仿/示范",explain:"观察榜样行为并模仿。"},
+
+{word:"personality",correct:"人格",explain:"独特稳定的思维情感行为模式。"},
+{word:"unconscious",correct:"无意识",explain:"不被察觉但影响行为的心理层面。"},
+{word:"id",correct:"本我",explain:"遵循快乐原则，原始欲望。"},
+{word:"ego",correct:"自我",explain:"遵循现实原则，调解本我超我。"},
+{word:"superego",correct:"超我",explain:"遵循道德原则，良心理想。"},
+{word:"defense mechanisms",correct:"防御机制",explain:"自我减轻焦虑的无意识策略。"},
+{word:"repression",correct:"压抑",explain:"将焦虑想法排除到无意识。"},
+{word:"hierarchy of needs",correct:"需求层次理论",explain:"生理→安全→归属→尊重→自我实现。"},
+{word:"self-actualization",correct:"自我实现",explain:"发挥个人最大潜能。"},
+{word:"unconditional positive regard",correct:"无条件积极关注",explain:"完全接纳不加评判。"},
+{word:"Big Five",correct:"大五人格",explain:"开放性、尽责性、外向性、宜人性、神经质。"},
+{word:"spotlight effect",correct:"焦点效应",explain:"高估他人对自己注意程度。"},
+{word:"self-esteem",correct:"自尊",explain:"对自我价值整体评价。"},
+{word:"self-efficacy",correct:"自我效能感",explain:"相信自己能完成任务能力。"},
+
+{word:"social psychology",correct:"社会心理学",explain:"研究个体如何受社会环境影响。"},
+{word:"attribution theory",correct:"归因理论",explain:"解释行为原因的理论。"},
+{word:"fundamental attribution error",correct:"基本归因错误",explain:"高估个人特质低估情境。"},
+{word:"attitude",correct:"态度",explain:"对对象相对稳定的评价反应。"},
+{word:"cognitive dissonance",correct:"认知失调",explain:"态度行为不一致产生紧张。"},
+{word:"conformity",correct:"从众",explain:"因社会压力改变行为信念。"},
+{word:"obedience",correct:"服从",explain:"因权威命令改变行为。"},
+{word:"social facilitation",correct:"社会助长",explain:"他人在场提升简单任务表现。"},
+{word:"social loafing",correct:"社会懈怠",explain:"群体中个人努力减少。"},
+{word:"deindividuation",correct:"去个体化",explain:"群体中失去自我认同责任感。"},
+{word:"group polarization",correct:"群体极化",explain:"群体讨论后观点更极端。"},
+{word:"groupthink",correct:"群体思维",explain:"追求和谐导致决策缺陷。"},
+{word:"prejudice",correct:"偏见",explain:"对群体不合理负面态度。"},
+{word:"discrimination",correct:"歧视",explain:"基于偏见的不公平行为。"},
+{word:"mere exposure effect",correct:"纯粹曝光效应",explain:"反复接触增加好感。"},
+{word:"passionate love",correct:"激情之爱",explain:"强烈情绪唤起性吸引。"},
+{word:"companionate love",correct:"伴侣之爱",explain:"深刻持久依恋信任承诺。"},
+{word:"altruism",correct:"利他主义",explain:"纯粹帮助他人不求回报。"},
+{word:"bystander effect",correct:"旁观者效应",explain:"旁观者越多，帮助可能性越低。"},
+
+{word:"motivation",correct:"动机",explain:"激发引导维持行为的内在过程。"},
+{word:"instinct",correct:"本能",explain:"与生俱来物种特有固定行为。"},
+{word:"drive-reduction theory",correct:"驱力降低理论",explain:"需求产生驱力促使行动恢复平衡。"},
+{word:"homeostasis",correct:"体内平衡",explain:"身体维持稳定内部状态倾向。"},
+{word:"achievement motivation",correct:"成就动机",explain:"追求卓越达成高标准渴望。"},
+{word:"grit",correct:"坚毅",explain:"长期目标持久热情坚持。"},
+{word:"emotion",correct:"情绪",explain:"生理唤醒、主观体验、外显行为复合状态。"},
+{word:"facial feedback effect",correct:"面部反馈效应",explain:"面部表情影响情绪体验。"},
+
+{word:"stress",correct:"压力",explain:"需求超过应对能力产生反应。"},
+{word:"general adaptation syndrome",correct:"一般适应综合征",explain:"警觉→抵抗→耗竭。"},
+{word:"Type A",correct:"A型人格",explain:"竞争急躁时间紧迫易敌意。"},
+{word:"Type B",correct:"B型人格",explain:"放松随和不具竞争性。"},
+{word:"coping",correct:"应对",explain:"管理减少忍受压力的努力。"},
+{word:"problem-focused coping",correct:"问题聚焦应对",explain:"直接面对改变压力源。"},
+{word:"emotion-focused coping",correct:"情绪聚焦应对",explain:"调节情绪反应应对压力。"},
+{word:"learned helplessness",correct:"习得性无助",explain:"反复不可控负面事件后被动放弃。"},
+{word:"positive psychology",correct:"积极心理学",explain:"研究人类积极品质幸福感。"},
+{word:"subjective well-being",correct:"主观幸福感",explain:"生活满意度与积极情绪。"},
+
+{word:"psychological disorder",correct:"心理障碍",explain:"认知情绪行为功能受损伴随痛苦。"},
+{word:"DSM-5",correct:"精神障碍诊断与统计手册",explain:"标准化分类诊断标准。"},
+{word:"anxiety disorders",correct:"焦虑障碍",explain:"过度恐惧焦虑为核心。"},
+{word:"obsessive-compulsive disorder",correct:"强迫症",explain:"强迫思维强迫行为。"},
+{word:"posttraumatic stress disorder",correct:"创伤后应激障碍",explain:"创伤后闯入回避警觉症状。"},
+{word:"depressive disorders",correct:"抑郁障碍",explain:"持续悲伤失去兴趣。"},
+{word:"bipolar disorders",correct:"双相障碍",explain:"抑郁与躁狂交替发作。"},
+{word:"schizophrenia",correct:"精神分裂症",explain:"思维知觉情绪行为显著障碍。"},
+{word:"dissociative disorders",correct:"解离障碍",explain:"意识记忆身份整合崩溃。"},
+{word:"personality disorders",correct:"人格障碍",explain:"持久偏离文化期望行为模式。"},
+
+{word:"psychotherapy",correct:"心理治疗",explain:"运用心理学方法改变思维情绪行为。"},
+{word:"psychoanalysis",correct:"精神分析",explain:"探索无意识冲突。"},
+{word:"person-centered therapy",correct:"以人为中心疗法",explain:"真诚共情无条件积极关注。"},
+{word:"behavior therapy",correct:"行为治疗",explain:"应用学习原理改变问题行为。"},
+{word:"cognitive therapy",correct:"认知治疗",explain:"识别改变不良思维模式。"},
+{word:"cognitive-behavioral therapy",correct:"认知行为疗法",explain:"结合认知与行为治疗。"},
+{word:"antipsychotic drugs",correct:"抗精神病药物",explain:"治疗精神分裂症减少幻觉妄想。"},
+{word:"antidepressant drugs",correct:"抗抑郁药物",explain:"改善情绪治疗抑郁焦虑。"},
+{word:"antianxiety drugs",correct:"抗焦虑药物",explain:"减轻焦虑症状。"},
+{word:"ECT",correct:"电抽搐治疗",explain:"严重抑郁症有效治疗。"}
+];
+
+// 生词本（本地存储 + 去重）
+let vocabBook = JSON.parse(localStorage.getItem("vocabBook")) || [];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongList = [];
+
+// 去重添加
+function addToVocabBook(wordItem) {
+    if (!vocabBook.some(item => item.word === wordItem.word)) {
+        vocabBook.push(wordItem);
+        localStorage.setItem("vocabBook", JSON.stringify(vocabBook));
+    }
+}
+
+// 渲染生词本
+function renderVocabBook() {
+    let box = document.getElementById("vocabList");
+    box.innerHTML = vocabBook.length === 0
+        ? "<p>No vocabulary yet</p>"
+        : vocabBook.map(item => `
+            <div class="wrong-item">
+                <strong>${item.word}</strong>
+                <p>${item.correct}</p>
+                <p>${item.explain}</p>
+            </div>
+        `).join('');
+}
+
+function getRandomWrong(num, correctItem) {
+    let wrong = [];
+    while (wrong.length < num) {
+        let item = vocabList[Math.floor(Math.random() * vocabList.length)];
+        if (item !== correctItem && !wrong.includes(item)) wrong.push(item);
+    }
+    return wrong;
+}
+
+function startQuiz() {
+    let count = parseInt(document.getElementById("customCount").value) || 5;
+    count = Math.max(1, Math.min(count, vocabList.length));
+
+    currentQuestions = [...vocabList].sort(() => Math.random() - 0.5).slice(0, count);
+    currentIndex = correctCount = 0;
+    wrongList = [];
+
+    document.getElementById("settings").classList.add("hidden");
+    document.querySelector(".start-section").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+    document.getElementById("result").classList.add("hidden");
+    showQuestion();
+}
+
+function showQuestion() {
+    let q = currentQuestions[currentIndex];
+    document.getElementById("word").innerText = q.word;
+    let optEl = document.getElementById("options");
+    optEl.innerHTML = "";
+
+    let wrongItems = getRandomWrong(3, q);
+    let all = [q, ...wrongItems].sort(() => Math.random() - 0.5);
+
+    all.forEach(item => {
+        let div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = `
+            <div class='option-main'>${item.correct}</div>
+            <div class='option-desc'>${item.explain}</div>
+        `;
+        div.onclick = () => checkAnswer(item, q);
+        optEl.appendChild(div);
+    });
+}
+
+function checkAnswer(selected, q) {
+    selected === q ? correctCount++ : (wrongList.push(q), addToVocabBook(q));
+    currentIndex++;
+    currentIndex < currentQuestions.length ? showQuestion() : showResult();
+}
+
+function showResult() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    let total = currentQuestions.length;
+    let acc = ((correctCount / total) * 100).toFixed(1);
+    document.getElementById("score").innerText = `Total: ${total} • Correct: ${correctCount} • Accuracy: ${acc}%`;
+
+    let wrongWrap = document.getElementById("wrongList");
+    if (wrongList.length === 0) {
+        wrongWrap.classList.add("hidden");
+        document.getElementById("score").insertAdjacentHTML("afterend", `<div class='perfect-msg'>🎉 Perfect! All correct!</div>`);
+    } else {
+        wrongWrap.classList.remove("hidden");
+        wrongWrap.innerHTML = "<h3>❌ Wrong Words</h3>";
+        wrongList.forEach(item => {
+            wrongWrap.innerHTML += `
+            <div class="wrong-item">
+                <strong>${item.word}</strong>
+                <p>${item.correct}</p>
+                <p>${item.explain}</p>
+            </div>`;
+        });
+    }
+
+    renderVocabBook();
+}
+
+function restart() {
+    location.reload();
+}
+</script>
+</body>
+</html>
